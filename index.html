@@ -1,0 +1,2124 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Virtually Vivian | Executive Virtual Assistant</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Sans:wght@300;400;500&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --cream: #f5f0ea;
+            --warm-white: #faf8f5;
+            --rose: #c58f7c;
+            --rose-dark: #a5705d;
+            --rose-light: #e8c4b8;
+            --rose-pale: #f2e0d8;
+            --charcoal: #2a2420;
+            --mid: #6b5c57;
+            --light-mid: #9e8a84;
+        }
+
+        *,
+        *::before,
+        *::after {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: var(--warm-white);
+            color: var(--charcoal);
+            overflow-x: hidden;
+            cursor: none;
+        }
+
+        /* CURSOR */
+        .cursor-dot {
+            width: 8px;
+            height: 8px;
+            background: var(--rose);
+            border-radius: 50%;
+            position: fixed;
+            top: 0;
+            left: 0;
+            pointer-events: none;
+            z-index: 9999;
+            transform: translate(-50%, -50%);
+            transition: background 0.3s;
+        }
+
+        .cursor-ring {
+            width: 36px;
+            height: 36px;
+            border: 1.5px solid var(--rose);
+            border-radius: 50%;
+            position: fixed;
+            top: 0;
+            left: 0;
+            pointer-events: none;
+            z-index: 9998;
+            transform: translate(-50%, -50%);
+            opacity: 0.6;
+            transition: width 0.3s, height 0.3s, opacity 0.3s, background 0.3s;
+        }
+
+        .cursor-ring.hovered {
+            width: 56px;
+            height: 56px;
+            background: rgba(197, 143, 124, 0.1);
+            opacity: 1;
+        }
+
+        /* PROGRESS BAR */
+        #progress-bar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 3px;
+            width: 0%;
+            background: linear-gradient(90deg, var(--rose-light), var(--rose), var(--rose-dark));
+            z-index: 200;
+            transition: width 0.1s linear;
+        }
+
+        /* PARTICLES */
+        #particles {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+
+        .particle {
+            position: absolute;
+            border-radius: 50%;
+            background: var(--rose-light);
+            opacity: 0;
+            animation: particleFloat linear infinite;
+        }
+
+        @keyframes particleFloat {
+            0% {
+                transform: translateY(100vh) scale(0);
+                opacity: 0;
+            }
+
+            10% {
+                opacity: 0.35;
+            }
+
+            90% {
+                opacity: 0.2;
+            }
+
+            100% {
+                transform: translateY(-10vh) scale(1);
+                opacity: 0;
+            }
+        }
+
+        /* NAV */
+        nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 100;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px 60px;
+            background: rgba(250, 248, 245, 0.94);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(197, 143, 124, 0.15);
+            animation: navDrop 0.7s ease forwards;
+        }
+
+        @keyframes navDrop {
+            from {
+                transform: translateY(-100%);
+                opacity: 0;
+            }
+
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .nav-logo {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 22px;
+            font-weight: 600;
+            color: var(--charcoal);
+            text-decoration: none;
+        }
+
+        .nav-logo span {
+            color: var(--rose);
+            font-style: italic;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 32px;
+            list-style: none;
+        }
+
+        .nav-links a {
+            font-size: 12px;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--mid);
+            text-decoration: none;
+            position: relative;
+            padding-bottom: 2px;
+            transition: color 0.3s;
+        }
+
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0;
+            height: 1px;
+            background: var(--rose);
+            transition: width 0.3s ease;
+        }
+
+        .nav-links a:hover {
+            color: var(--rose);
+        }
+
+        .nav-links a:hover::after {
+            width: 100%;
+        }
+
+        .nav-toggle {
+            display: none;
+            flex-direction: column;
+            gap: 5px;
+            cursor: pointer;
+            background: none;
+            border: none;
+            padding: 4px;
+        }
+
+        .nav-toggle span {
+            display: block;
+            width: 24px;
+            height: 2px;
+            background: var(--charcoal);
+            border-radius: 2px;
+            transition: all 0.3s;
+        }
+
+        .nav-toggle.open span:nth-child(1) {
+            transform: translateY(7px) rotate(45deg);
+        }
+
+        .nav-toggle.open span:nth-child(2) {
+            opacity: 0;
+        }
+
+        .nav-toggle.open span:nth-child(3) {
+            transform: translateY(-7px) rotate(-45deg);
+        }
+
+        .mobile-menu {
+            display: none;
+            position: fixed;
+            top: 57px;
+            left: 0;
+            right: 0;
+            background: rgba(250, 248, 245, 0.98);
+            backdrop-filter: blur(12px);
+            padding: 20px 24px 28px;
+            border-bottom: 1px solid rgba(197, 143, 124, 0.2);
+            z-index: 99;
+            flex-direction: column;
+            gap: 0;
+            transform: translateY(-10px);
+            opacity: 0;
+            transition: transform 0.3s ease, opacity 0.3s ease;
+        }
+
+        .mobile-menu.open {
+            display: flex;
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        .mobile-menu a {
+            font-size: 14px;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--mid);
+            text-decoration: none;
+            padding: 14px 0;
+            border-bottom: 1px solid rgba(197, 143, 124, 0.12);
+            transition: color 0.3s, padding-left 0.3s;
+        }
+
+        .mobile-menu a:last-child {
+            border-bottom: none;
+        }
+
+        .mobile-menu a:hover {
+            color: var(--rose);
+            padding-left: 8px;
+        }
+
+        /* SECTIONS */
+        section {
+            padding: 90px 60px;
+            opacity: 0;
+            transform: translateY(40px);
+            transition: opacity 0.9s cubic-bezier(0.25, 0.46, 0.45, 0.94), transform 0.9s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            will-change: opacity, transform;
+            position: relative;
+            z-index: 1;
+        }
+
+        section.reveal {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .section-eyebrow {
+            font-size: 11px;
+            letter-spacing: 0.25em;
+            text-transform: uppercase;
+            color: var(--rose);
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 14px;
+            opacity: 0;
+            transform: translateX(-20px);
+            transition: opacity 0.6s 0.2s ease, transform 0.6s 0.2s ease;
+        }
+
+        section.reveal .section-eyebrow {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        .section-eyebrow::before {
+            content: '';
+            width: 28px;
+            height: 1px;
+            background: var(--rose);
+            flex-shrink: 0;
+        }
+
+        .section-title {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: clamp(32px, 4vw, 54px);
+            font-weight: 300;
+            line-height: 1.1;
+            margin-bottom: 44px;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.7s 0.35s ease, transform 0.7s 0.35s ease;
+        }
+
+        section.reveal .section-title {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .section-title em {
+            font-style: italic;
+            color: var(--rose);
+        }
+
+        .divider {
+            height: 1px;
+            background: linear-gradient(to right, transparent, var(--rose-light), transparent);
+            margin: 0 60px;
+            transform: scaleX(0);
+            transform-origin: center;
+            transition: transform 0.8s ease;
+        }
+
+        .divider.reveal {
+            transform: scaleX(1);
+        }
+
+        /* HERO */
+        .hero {
+            min-height: 100vh;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            align-items: center;
+            padding: 100px 60px 60px;
+            background: var(--warm-white);
+            position: relative;
+            overflow: hidden;
+            gap: 40px;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: -100px;
+            right: -100px;
+            width: 600px;
+            height: 600px;
+            background: radial-gradient(circle, var(--rose-pale) 0%, transparent 70%);
+            pointer-events: none;
+            animation: pulseBg 6s ease-in-out infinite;
+        }
+
+        @keyframes pulseBg {
+
+            0%,
+            100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+
+            50% {
+                transform: scale(1.15);
+                opacity: 0.7;
+            }
+        }
+
+        .hero-text {
+            position: relative;
+            z-index: 1;
+            opacity: 0;
+            transform: translateX(-60px);
+            animation: heroSlideIn 1s 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
+        }
+
+        @keyframes heroSlideIn {
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .hero-eyebrow {
+            font-size: 11px;
+            letter-spacing: 0.25em;
+            text-transform: uppercase;
+            color: var(--rose);
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .hero-eyebrow::before {
+            content: '';
+            display: block;
+            width: 32px;
+            height: 1px;
+            background: var(--rose);
+            animation: lineGrow 0.8s 1s ease forwards;
+            transform-origin: left;
+            transform: scaleX(0);
+        }
+
+        @keyframes lineGrow {
+            to {
+                transform: scaleX(1);
+            }
+        }
+
+        .hero-text h1 {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: clamp(40px, 6vw, 80px);
+            font-weight: 300;
+            line-height: 1.05;
+            color: var(--charcoal);
+            margin-bottom: 12px;
+        }
+
+        .hero-text h1 em {
+            font-style: italic;
+            color: var(--rose);
+        }
+
+        .typewriter {
+            display: inline-block;
+            overflow: hidden;
+            white-space: nowrap;
+            border-right: 2px solid var(--rose);
+            animation: typing 1.5s 1.2s steps(15, end) forwards, blink 0.75s 2.8s step-end 4;
+            width: 0;
+        }
+
+        @keyframes typing {
+            to {
+                width: 100%;
+            }
+        }
+
+        @keyframes blink {
+
+            0%,
+            100% {
+                border-color: var(--rose);
+            }
+
+            50% {
+                border-color: transparent;
+            }
+        }
+
+        .hero-subtitle {
+            font-size: 15px;
+            color: var(--mid);
+            line-height: 1.8;
+            max-width: 420px;
+            margin: 20px 0 36px;
+            font-weight: 300;
+            opacity: 0;
+            transform: translateY(15px);
+            animation: fadeUp 0.8s 1.6s ease forwards;
+        }
+
+        .hero-ctas {
+            display: flex;
+            gap: 16px;
+            align-items: center;
+            flex-wrap: wrap;
+            opacity: 0;
+            transform: translateY(15px);
+            animation: fadeUp 0.8s 1.9s ease forwards;
+        }
+
+        @keyframes fadeUp {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .btn-primary {
+            background: var(--rose);
+            color: white;
+            padding: 14px 32px;
+            border-radius: 3px;
+            font-size: 13px;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            text-decoration: none;
+            font-weight: 500;
+            display: inline-block;
+            position: relative;
+            overflow: hidden;
+            transition: background 0.3s, transform 0.3s, box-shadow 0.3s;
+        }
+
+        .btn-primary:hover {
+            background: var(--rose-dark);
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(197, 143, 124, 0.4);
+        }
+
+        .btn-primary::after {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -100%;
+            width: 200%;
+            height: 200%;
+            background: rgba(255, 255, 255, 0.2);
+            transform: rotate(45deg);
+            transition: left 0.5s;
+        }
+
+        .btn-primary:hover::after {
+            left: 100%;
+        }
+
+        .btn-outline {
+            color: var(--mid);
+            font-size: 13px;
+            text-decoration: none;
+            letter-spacing: 0.06em;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: color 0.3s, gap 0.3s;
+        }
+
+        .btn-outline:hover {
+            color: var(--rose);
+            gap: 14px;
+        }
+
+        .btn-outline::after {
+            content: '→';
+        }
+
+        .hero-image-wrap {
+            position: relative;
+            z-index: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100%;
+            opacity: 0;
+            animation: heroImgIn 1s 0.6s ease forwards;
+        }
+
+        @keyframes heroImgIn {
+            from {
+                opacity: 0;
+                transform: translateY(30px) scale(0.95);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        .hero-photo-placeholder {
+            width: 400px;
+            height: 500px;
+            background: linear-gradient(160deg, var(--rose-pale) 0%, #e8d5cc 50%, var(--cream) 100%);
+            border-radius: 50% 50% 46% 54% / 44% 44% 56% 56%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            box-shadow: 0 40px 80px rgba(197, 143, 124, 0.25), 0 0 0 12px rgba(197, 143, 124, 0.08);
+            animation: float 5s ease-in-out infinite;
+            overflow: hidden;
+        }
+
+        .hero-photo-placeholder img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: top center;
+            border-radius: inherit;
+        }
+
+        @keyframes float {
+
+            0%,
+            100% {
+                transform: translateY(0) rotate(0deg);
+            }
+
+            50% {
+                transform: translateY(-14px) rotate(1deg);
+            }
+        }
+
+        .hero-badge {
+            position: absolute;
+            bottom: 30px;
+            left: -20px;
+            background: white;
+            padding: 14px 22px;
+            border-radius: 4px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            font-size: 13px;
+            color: var(--charcoal);
+            z-index: 10;
+            white-space: nowrap;
+            animation: badgePop 0.6s 2s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+        }
+
+        @keyframes badgePop {
+            from {
+                transform: scale(0) translateY(20px);
+                opacity: 0;
+            }
+
+            to {
+                transform: scale(1) translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .hero-badge strong {
+            display: block;
+            font-size: 22px;
+            color: var(--rose);
+            font-family: 'Cormorant Garamond', serif;
+        }
+
+        /* ABOUT */
+        .about {
+            background: var(--cream);
+        }
+
+        .about-inner {
+            display: grid;
+            grid-template-columns: 1fr 1.4fr;
+            gap: 80px;
+            align-items: start;
+        }
+
+        .about-quote {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 26px;
+            font-style: italic;
+            font-weight: 300;
+            line-height: 1.6;
+            color: var(--rose-dark);
+            border-left: 2px solid var(--rose-light);
+            padding-left: 24px;
+            margin-top: 8px;
+            opacity: 0;
+            transform: translateX(-30px);
+            transition: opacity 0.8s 0.5s ease, transform 0.8s 0.5s ease;
+        }
+
+        section.reveal .about-quote {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        .about-text p {
+            font-size: 15px;
+            color: var(--mid);
+            line-height: 1.9;
+            margin-bottom: 18px;
+            font-weight: 300;
+            opacity: 0;
+            transform: translateY(15px);
+            transition: opacity 0.6s ease, transform 0.6s ease;
+        }
+
+        section.reveal .about-text p:nth-child(1) {
+            opacity: 1;
+            transform: translateY(0);
+            transition-delay: 0.4s;
+        }
+
+        section.reveal .about-text p:nth-child(2) {
+            opacity: 1;
+            transform: translateY(0);
+            transition-delay: 0.55s;
+        }
+
+        .about-stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+            margin-top: 32px;
+        }
+
+        .stat {
+            text-align: center;
+            padding: 22px 12px;
+            background: white;
+            border-radius: 4px;
+            opacity: 0;
+            transform: translateY(20px) scale(0.95);
+            transition: all 0.5s ease, box-shadow 0.3s;
+        }
+
+        section.reveal .stat:nth-child(1) {
+            opacity: 1;
+            transform: none;
+            transition-delay: 0.6s;
+        }
+
+        section.reveal .stat:nth-child(2) {
+            opacity: 1;
+            transform: none;
+            transition-delay: 0.75s;
+        }
+
+        section.reveal .stat:nth-child(3) {
+            opacity: 1;
+            transform: none;
+            transition-delay: 0.9s;
+        }
+
+        .stat:hover {
+            box-shadow: 0 8px 24px rgba(197, 143, 124, 0.2);
+            transform: translateY(-4px) !important;
+        }
+
+        .stat-num {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 42px;
+            font-weight: 300;
+            color: var(--rose);
+            line-height: 1;
+        }
+
+        .stat-label {
+            font-size: 11px;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: var(--light-mid);
+            margin-top: 6px;
+        }
+
+        /* SKILLS */
+        .skills {
+            background: var(--warm-white);
+        }
+
+        .skills-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 18px;
+        }
+
+        .skill-block {
+            background: white;
+            border: 1px solid var(--rose-pale);
+            border-radius: 10px;
+            padding: 28px;
+            opacity: 0;
+            transform: translateY(30px);
+            transition: border-color 0.3s, box-shadow 0.3s, transform 0.3s;
+        }
+
+        .skill-block:hover {
+            border-color: var(--rose-light);
+            box-shadow: 0 8px 28px rgba(197, 143, 124, 0.12);
+            transform: translateY(-4px) !important;
+        }
+
+        .soft-skills {
+            grid-column: 1/-1;
+            background: var(--rose-pale);
+            border-color: var(--rose-light);
+        }
+
+        .skill-block h3 {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 20px;
+            font-weight: 600;
+            color: var(--charcoal);
+            margin-bottom: 14px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid var(--rose-pale);
+        }
+
+        .soft-skills h3 {
+            border-bottom-color: var(--rose-light);
+        }
+
+        .skill-block ul {
+            list-style: none;
+        }
+
+        .skill-block ul li {
+            font-size: 13px;
+            color: var(--mid);
+            padding: 5px 0;
+            line-height: 1.6;
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+            opacity: 0;
+            transform: translateX(-10px);
+            transition: opacity 0.4s ease, transform 0.4s ease;
+        }
+
+        .skill-block ul li::before {
+            content: '·';
+            color: var(--rose);
+            font-size: 18px;
+            line-height: 1.2;
+            flex-shrink: 0;
+        }
+
+        /* SERVICES */
+        .services {
+            background: var(--cream);
+        }
+
+        .myservices-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 18px;
+        }
+
+        .myservice-card {
+            background: white;
+            border: 1px solid var(--rose-pale);
+            border-radius: 10px;
+            padding: 28px;
+            opacity: 0;
+            transform: translateY(30px);
+            transition: border-color 0.3s, box-shadow 0.3s, transform 0.4s;
+        }
+
+        .myservice-card:hover {
+            border-color: var(--rose-light);
+            box-shadow: 0 8px 28px rgba(197, 143, 124, 0.12);
+            transform: translateY(-5px) !important;
+        }
+
+        .myservice-card h3 {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 20px;
+            font-weight: 600;
+            color: var(--charcoal);
+            margin-bottom: 14px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid var(--rose-pale);
+        }
+
+        .myservice-card ul {
+            list-style: none;
+        }
+
+        .myservice-card ul li {
+            font-size: 13px;
+            color: var(--mid);
+            padding: 5px 0;
+            line-height: 1.6;
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+        }
+
+        .myservice-card ul li::before {
+            content: '→';
+            color: var(--rose);
+            font-size: 12px;
+            line-height: 1.8;
+            flex-shrink: 0;
+        }
+
+        /* TOOLS */
+        .tools {
+            background: var(--warm-white);
+        }
+
+        .tools-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+            gap: 14px;
+        }
+
+        .tool-card {
+            background: white;
+            border: 1px solid var(--rose-pale);
+            border-radius: 12px;
+            padding: 20px 10px 14px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            opacity: 0;
+            transform: translateY(20px) scale(0.9);
+            transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.3s, border-color 0.3s, opacity 0.3s;
+        }
+
+        .tool-card:hover {
+            transform: translateY(-6px) scale(1.05) !important;
+            box-shadow: 0 12px 32px rgba(197, 143, 124, 0.2);
+            border-color: var(--rose-light);
+        }
+
+        .tool-card img {
+            width: 42px;
+            height: 42px;
+            object-fit: contain;
+        }
+
+        .tool-card span {
+            font-size: 11px;
+            letter-spacing: 0.04em;
+            color: var(--mid);
+            text-align: center;
+            font-weight: 500;
+            line-height: 1.3;
+        }
+
+        /* WORK */
+        .work {
+            background: var(--cream);
+        }
+
+        .work-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+        }
+
+        .work-item {
+            background: white;
+            border: 1px solid var(--rose-pale);
+            border-radius: 12px;
+            overflow: hidden;
+            opacity: 0;
+            transform: translateY(40px);
+            transition: transform 0.4s ease, box-shadow 0.4s, border-color 0.3s;
+        }
+
+        .work-item:hover {
+            transform: translateY(-6px) !important;
+            box-shadow: 0 16px 40px rgba(197, 143, 124, 0.2);
+            border-color: var(--rose-light);
+        }
+
+        .work-img {
+            width: 100%;
+            height: 200px;
+            background: var(--rose-pale);
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .work-img img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: top;
+            transition: transform 0.5s ease;
+        }
+
+        .work-item:hover .work-img img {
+            transform: scale(1.08);
+        }
+
+        .work-img-placeholder {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            width: 100%;
+            height: 100%;
+            color: var(--rose);
+            justify-content: center;
+        }
+
+        .work-img-placeholder svg {
+            width: 36px;
+            height: 36px;
+            fill: var(--rose-light);
+        }
+
+        .work-img-placeholder span {
+            font-size: 11px;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: var(--rose-light);
+            font-weight: 500;
+        }
+
+        .work-body {
+            padding: 24px 26px 28px;
+        }
+
+        .work-tag {
+            display: inline-block;
+            background: var(--rose-pale);
+            color: var(--rose-dark);
+            padding: 5px 14px;
+            border-radius: 100px;
+            font-size: 11px;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            font-weight: 500;
+            margin-bottom: 12px;
+            transition: background 0.3s, color 0.3s;
+        }
+
+        .work-item:hover .work-tag {
+            background: var(--rose);
+            color: white;
+        }
+
+        .work-item h3 {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 21px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .work-item p {
+            font-size: 13px;
+            color: var(--mid);
+            line-height: 1.8;
+            font-weight: 300;
+        }
+
+        /* TESTIMONIALS */
+        .testimonials {
+            background: var(--warm-white);
+        }
+
+        .testi-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 28px;
+        }
+
+        .testi-card {
+            background: var(--cream);
+            padding: 40px;
+            border-radius: 4px;
+            position: relative;
+            opacity: 0;
+            transform: translateY(30px) scale(0.98);
+            transition: transform 0.4s ease, box-shadow 0.4s;
+        }
+
+        section.reveal .testi-card:nth-child(1) {
+            opacity: 1;
+            transform: none;
+            transition-delay: 0.3s;
+            transition-duration: 0.7s;
+        }
+
+        section.reveal .testi-card:nth-child(2) {
+            opacity: 1;
+            transform: none;
+            transition-delay: 0.5s;
+            transition-duration: 0.7s;
+        }
+
+        .testi-card:hover {
+            transform: translateY(-5px) !important;
+            box-shadow: 0 20px 60px rgba(197, 143, 124, 0.15);
+        }
+
+        .testi-card::before {
+            content: '\201C';
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 100px;
+            line-height: 1;
+            color: var(--rose-light);
+            position: absolute;
+            top: 16px;
+            left: 28px;
+        }
+
+        .testi-text {
+            font-size: 14px;
+            color: var(--mid);
+            line-height: 1.9;
+            font-style: italic;
+            font-weight: 300;
+            margin-bottom: 24px;
+            padding-top: 40px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .testi-author {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .testi-avatar {
+            width: 46px;
+            height: 46px;
+            border-radius: 50%;
+            background: var(--rose-light);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 20px;
+            color: var(--rose-dark);
+            font-weight: 600;
+            flex-shrink: 0;
+            transition: transform 0.3s, background 0.3s, color 0.3s;
+        }
+
+        .testi-card:hover .testi-avatar {
+            transform: scale(1.1);
+            background: var(--rose);
+            color: white;
+        }
+
+        .testi-name {
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--charcoal);
+        }
+
+        .testi-role {
+            font-size: 12px;
+            color: var(--light-mid);
+            margin-top: 2px;
+        }
+
+        /* INTERESTS */
+        .interests {
+            background: var(--cream);
+        }
+
+        .interests-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+        }
+
+        .interest-card {
+            text-align: center;
+            padding: 36px 16px;
+            background: white;
+            border-radius: 4px;
+            overflow: hidden;
+            opacity: 0;
+            transform: translateY(30px) scale(0.95);
+            transition: background 0.35s, color 0.35s, transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.35s;
+        }
+
+        .interest-card:hover {
+            background: var(--rose);
+            color: white;
+            transform: translateY(-8px) scale(1.03) !important;
+            box-shadow: 0 16px 40px rgba(197, 143, 124, 0.3);
+        }
+
+        .interest-emoji {
+            font-size: 38px;
+            margin-bottom: 14px;
+            display: block;
+        }
+
+        .interest-card h4 {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 20px;
+            font-weight: 600;
+        }
+
+        /* CONTACT */
+        .contact {
+            background: var(--cream);
+        }
+
+        .contact-inner {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            align-items: stretch;
+            background: white;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 20px 60px rgba(197, 143, 124, 0.12);
+            opacity: 0;
+            transform: translateY(40px);
+            transition: opacity 0.8s 0.3s ease, transform 0.8s 0.3s ease;
+        }
+
+        section.reveal .contact-inner {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .contact-left {
+            padding: 60px;
+        }
+
+        .contact-left h2 {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: clamp(28px, 3.5vw, 50px);
+            font-weight: 700;
+            line-height: 1.1;
+            color: var(--charcoal);
+            margin-bottom: 24px;
+        }
+
+        .discovery-link {
+            display: inline-block;
+            color: #1a6bcc;
+            font-size: 16px;
+            font-weight: 500;
+            text-decoration: underline;
+            margin-bottom: 28px;
+            transition: color 0.3s;
+        }
+
+        .discovery-link:hover {
+            color: var(--rose);
+        }
+
+        .contact-me-badge {
+            display: inline-block;
+            background: var(--rose-pale);
+            color: var(--rose-dark);
+            padding: 9px 22px;
+            border-radius: 100px;
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 22px;
+        }
+
+        .contact-details {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .contact-details li {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 15px;
+            color: var(--charcoal);
+            opacity: 0;
+            transform: translateX(-20px);
+            transition: opacity 0.5s ease, transform 0.5s ease;
+        }
+
+        section.reveal .contact-details li:nth-child(1) {
+            opacity: 1;
+            transform: none;
+            transition-delay: 0.6s;
+        }
+
+        section.reveal .contact-details li:nth-child(2) {
+            opacity: 1;
+            transform: none;
+            transition-delay: 0.75s;
+        }
+
+        section.reveal .contact-details li:nth-child(3) {
+            opacity: 1;
+            transform: none;
+            transition-delay: 0.9s;
+        }
+
+        .contact-details li .cicon {
+            width: 26px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            flex-shrink: 0;
+        }
+
+        .contact-details a {
+            color: var(--charcoal);
+            text-decoration: none;
+            transition: color 0.3s;
+            word-break: break-word;
+        }
+
+        .contact-details a:hover {
+            color: var(--rose);
+        }
+
+        .contact-right {
+            background: linear-gradient(135deg, var(--rose-pale) 0%, var(--cream) 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 360px;
+        }
+
+        .contact-photo-placeholder {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            padding: 40px;
+            width: 100%;
+        }
+
+        /* SCROLL TO TOP */
+        #scrollTop {
+            position: fixed;
+            bottom: 32px;
+            right: 32px;
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background: var(--rose);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            cursor: pointer;
+            z-index: 90;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.4s, transform 0.4s, background 0.3s;
+            border: none;
+            box-shadow: 0 4px 20px rgba(197, 143, 124, 0.4);
+        }
+
+        #scrollTop.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        #scrollTop:hover {
+            background: var(--rose-dark);
+            transform: translateY(-3px);
+        }
+
+        footer {
+            background: #1a1210;
+            text-align: center;
+            padding: 28px 20px;
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.3);
+            letter-spacing: 0.08em;
+            position: relative;
+            z-index: 1;
+        }
+
+        footer span {
+            color: var(--rose);
+        }
+
+        /* RESPONSIVE */
+        @media (max-width: 1024px) {
+            nav {
+                padding: 16px 30px;
+            }
+
+            section {
+                padding: 70px 30px;
+            }
+
+            .divider {
+                margin: 0 30px;
+            }
+
+            .hero {
+                padding: 100px 30px 60px;
+                gap: 30px;
+            }
+
+            .hero-photo-placeholder {
+                width: 320px;
+                height: 400px;
+            }
+
+            .about-inner {
+                gap: 40px;
+            }
+
+            .interests-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 768px) {
+            body {
+                cursor: auto;
+            }
+
+            .cursor-dot,
+            .cursor-ring {
+                display: none;
+            }
+
+            nav {
+                padding: 14px 20px;
+            }
+
+            .nav-links {
+                display: none;
+            }
+
+            .nav-toggle {
+                display: flex;
+            }
+
+            section {
+                padding: 60px 20px;
+            }
+
+            .divider {
+                margin: 0 20px;
+            }
+
+            .hero {
+                grid-template-columns: 1fr;
+                min-height: auto;
+                padding: 100px 20px 60px;
+                text-align: center;
+                gap: 40px;
+            }
+
+            .hero-eyebrow,
+            .hero-ctas {
+                justify-content: center;
+            }
+
+            .hero-subtitle {
+                margin-left: auto;
+                margin-right: auto;
+            }
+
+            .hero-image-wrap {
+                order: -1;
+                justify-content: center;
+            }
+
+            .hero-photo-placeholder {
+                width: 240px;
+                height: 300px;
+            }
+
+            .hero-badge {
+                bottom: -10px;
+                left: 50%;
+                transform: translateX(-50%);
+            }
+
+            .about-inner {
+                grid-template-columns: 1fr;
+                gap: 32px;
+            }
+
+            .about-stats {
+                gap: 10px;
+            }
+
+            .stat {
+                padding: 16px 8px;
+            }
+
+            .stat-num {
+                font-size: 32px;
+            }
+
+            .skills-grid,
+            .myservices-grid,
+            .work-grid,
+            .testi-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .soft-skills {
+                grid-column: auto;
+            }
+
+            .tools-grid {
+                grid-template-columns: repeat(auto-fill, minmax(90px, 1fr));
+                gap: 10px;
+            }
+
+            .interests-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 14px;
+            }
+
+            .interest-card {
+                padding: 24px 12px;
+            }
+
+            .contact-inner {
+                grid-template-columns: 1fr;
+            }
+
+            .contact-left {
+                padding: 32px 24px;
+            }
+
+            .contact-right {
+                min-height: 260px;
+                order: -1;
+            }
+
+            .contact-photo-placeholder .hero-photo-placeholder {
+                width: 180px;
+                height: 220px;
+            }
+
+            .section-title {
+                margin-bottom: 28px;
+            }
+
+            #scrollTop {
+                bottom: 20px;
+                right: 20px;
+                width: 38px;
+                height: 38px;
+                font-size: 15px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .hero-photo-placeholder {
+                width: 200px;
+                height: 250px;
+            }
+
+            .stat-num {
+                font-size: 28px;
+            }
+
+            .stat-label {
+                font-size: 10px;
+                letter-spacing: 0.06em;
+            }
+
+            .tools-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+
+            .contact-left h2 {
+                font-size: 26px;
+            }
+
+            .btn-primary {
+                padding: 12px 24px;
+                font-size: 12px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="cursor-dot" id="cursorDot"></div>
+    <div class="cursor-ring" id="cursorRing"></div>
+    <div id="progress-bar"></div>
+    <div id="particles"></div>
+    <button id="scrollTop" aria-label="Scroll to top">↑</button>
+
+    <nav>
+        <a href="#" class="nav-logo">Virtually <span>Vivian</span></a>
+        <ul class="nav-links">
+            <li><a href="#about">About</a></li>
+            <li><a href="#skills">Skills</a></li>
+            <li><a href="#services">Services</a></li>
+            <li><a href="#work">My Work</a></li>
+            <li><a href="#testimonials">Testimonials</a></li>
+            <li><a href="#contact">Contact</a></li>
+        </ul>
+        <button class="nav-toggle" id="navToggle" aria-label="Toggle menu">
+            <span></span><span></span><span></span>
+        </button>
+    </nav>
+
+    <div class="mobile-menu" id="mobileMenu">
+        <a href="#about" class="mobile-nav-link">About</a>
+        <a href="#skills" class="mobile-nav-link">Skills</a>
+        <a href="#services" class="mobile-nav-link">Services</a>
+        <a href="#work" class="mobile-nav-link">My Work</a>
+        <a href="#testimonials" class="mobile-nav-link">Testimonials</a>
+        <a href="#contact" class="mobile-nav-link">Contact</a>
+    </div>
+
+    <section class="hero reveal" id="hero">
+        <div class="hero-text">
+            <p class="hero-eyebrow">Executive Virtual Assistant</p>
+            <h1>Hello, I'm<br><em><span class="typewriter">Vivian Ndubuisi</span></em></h1>
+            <p class="hero-subtitle">I help busy professionals and businesses stay organized, efficient, and stress-free
+                — so you can focus on what truly matters.</p>
+            <div class="hero-ctas">
+                <a href="#contact" class="btn-primary">Book a Discovery Call</a>
+                <a href="#work" class="btn-outline">View My Work</a>
+            </div>
+        </div>
+        <div class="hero-image-wrap">
+            <div class="hero-photo-placeholder">
+                <img src="images/mrs_chiemere.jpg" alt="Vivian Ndubuisi">
+            </div>
+            <div class="hero-badge"><strong>3+</strong> Years Experience</div>
+        </div>
+    </section>
+
+    <div class="divider"></div>
+
+    <section class="about" id="about">
+        <div class="about-inner">
+            <div>
+                <p class="section-eyebrow">About Me</p>
+                <blockquote class="about-quote">Hey there, I'm Vivian — Your Strategic Partner in Executive Support.
+                </blockquote>
+            </div>
+            <div class="about-text">
+                <p>I am a highly organized and proactive Executive Virtual Assistant with over 3 years of experience,
+                    trained through ALX, specializing in excutive support, administrative task, and data entry.
+                    With a Mass Communucation degree and prefessional experience as a sale Advisor at custodian
+                    investment Plc,
+                    I bring string communication, organization, and proble-solving skills to every task.
+                    <!-- supporting CEOs, entrepreneurs, and busy professionals. I specialize in streamlining operations,
+                    managing complex calendars, coordinating high-level communications, and handling sensitive -->
+                    <!-- information with discretion. -->
+                </p>
+                <p>
+                    <!-- With a strong background in administrative support, graphic design, eCommerce, and tech-savviness, I
+                    bring a blend of creativity and precision to every task. My goal is to be the reliable right-hand
+                    partner who anticipates needs, solves problems efficiently, and helps leaders focus on growth. -->
+                    I help busy professionals and businesses stay organized, save time, and focus on what matters most
+                    by providing reliable support in:
+                    <ul style="list-style: disc; margin-left: 20px; margin-bottom: 20px; color: var(--mid); font-size: 15px;">
+                        <li>Managing email, calender, and adminitrative workflow.</li>
+                        <li>Execute and administrate support to streamline operations</li>
+                        <li>Accurate data entry and record keeping</li>
+                    </ul>
+
+                <!-- </p> -->
+
+                <!-- <p> -->
+                    I'm passionate about using my skills to make work simpler, efficient,
+                    and stress-free for the people i support. i'm always eager to learn,
+                    groww, and connect with professionals who value productvity, and attention to details.
+                </p>
+
+                <div class="about-stats">
+                    <div class="stat">
+                        <div class="stat-num" data-count="3">0+</div>
+                        <div class="stat-label">Years Experience</div>
+                    </div>
+                    <div class="stat">
+                        <div class="stat-num" data-count="5">0+</div>
+                        <div class="stat-label">Direct Clients</div>
+                    </div>
+                    <div class="stat">
+                        <div class="stat-num" data-count="15">0+</div>
+                        <div class="stat-label">Tools Mastered</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div class="divider"></div>
+
+    <section class="skills" id="skills">
+        <p class="section-eyebrow">What I Bring</p>
+        <h2 class="section-title">My <em>Skills</em></h2>
+        <div class="skills-grid">
+            <div class="skill-block">
+                <h3>Administrative &amp; Executive Support</h3>
+                <ul>
+                    <li>Calendar &amp; inbox management</li>
+                    <li>Scheduling meetings, calls, and appointments</li>
+                    <li>Travel planning &amp; itinerary coordination</li>
+                    <li>Document creation, formatting, and editing</li>
+                    <li>Preparing reports, presentations, and meeting minutes</li>
+                    <li>Managing CRMs and client databases</li>
+                    <li>Filing and digital organization of records</li>
+                </ul>
+            </div>
+            <div class="skill-block">
+                <h3>Communication &amp; Correspondence</h3>
+                <ul>
+                    <li>Professional email handling &amp; etiquette</li>
+                    <li>Drafting and proofreading business communication</li>
+                    <li>Client follow-ups and lead nurturing</li>
+                    <li>Creating and managing email templates</li>
+                    <li>Using CC/BCC appropriately for team or client updates</li>
+                </ul>
+            </div>
+            <div class="skill-block">
+                <h3>Project &amp; Task Coordination</h3>
+                <ul>
+                    <li>Task tracking using Trello, ClickUp, or Notion</li>
+                    <li>Daily, weekly, and monthly planning</li>
+                    <li>Workflow management and deadline tracking</li>
+                    <li>Team collaboration and status reporting</li>
+                    <li>Standard operating procedure (SOP) documentation</li>
+                </ul>
+            </div>
+            <div class="skill-block">
+                <h3>Tech &amp; Tools Proficiency</h3>
+                <ul>
+                    <li>Google Workspace (Docs, Sheets, Calendar, Gmail)</li>
+                    <li>Microsoft Office (Word, Excel, PowerPoint)</li>
+                    <li>Slack, Zoom, and Microsoft Teams</li>
+                    <li>Canva (for basic design &amp; branded docs)</li>
+                    <li>ChatGPT &amp; Grammarly (for writing assistance)</li>
+                    <li>Notion | Trello | ClickUp | Asana</li>
+                </ul>
+            </div>
+            <div class="skill-block soft-skills">
+                <h3>Soft Skills</h3>
+                <ul>
+                    <li>Excellent time management</li>
+                    <li>Strong attention to detail</li>
+                    <li>Problem-solving &amp; initiative-taking</li>
+                    <li>Confidentiality &amp; discretion</li>
+                    <li>Adaptability and multitasking</li>
+                    <li>Clear written and verbal communication</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <div class="divider"></div>
+
+    <section class="services" id="services">
+        <p class="section-eyebrow">What I Offer</p>
+        <h2 class="section-title">My <em>Services</em></h2>
+        <div class="myservices-grid">
+            <div class="myservice-card">
+                <h3>Administrative Support</h3>
+                <ul>
+                    <li>Calendar &amp; Email Management</li>
+                    <li>Travel &amp; Meeting Coordination</li>
+                    <li>Document Preparation</li>
+                    <li>Data Entry &amp; Research</li>
+                </ul>
+            </div>
+            <div class="myservice-card">
+                <h3>Content &amp; Marketing Support</h3>
+                <ul>
+                    <li>Social Media Management</li>
+                    <li>Basic Content Creation</li>
+                    <li>Newsletter Setup &amp; Email Campaigns</li>
+                    <li>Blog Formatting &amp; Uploading</li>
+                </ul>
+            </div>
+            <div class="myservice-card">
+                <h3>Client &amp; Communication Management</h3>
+                <ul>
+                    <li>Professional Email Communication</li>
+                    <li>Customer Support &amp; Follow-ups</li>
+                    <li>CRM Management</li>
+                    <li>Inbox &amp; Chat Support</li>
+                </ul>
+            </div>
+            <div class="myservice-card">
+                <h3>Project and Task Coordination</h3>
+                <ul>
+                    <li>Deadline Tracking &amp; Task Management</li>
+                    <li>Team Collaboration Support</li>
+                    <li>Process Documentation</li>
+                    <li>Workflow Optimization</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <div class="divider"></div>
+
+    <section class="tools" id="tools">
+        <p class="section-eyebrow">My Toolkit</p>
+        <h2 class="section-title">Tools I <em>Work With</em></h2>
+        <div class="tools-grid">
+            <div class="tool-card"><img src="images/google-workspace.jpg" alt="Google Workspace"><span>Google
+                    Workspace</span></div>
+            <div class="tool-card"><img src="images/office.jpg" alt="MS Office"><span>MS Office</span></div>
+            <div class="tool-card"><img src="images/canva.webp" alt="Canva"><span>Canva</span></div>
+            <div class="tool-card"><img src="images/notion.webp" alt="Notion"><span>Notion</span></div>
+            <div class="tool-card"><img src="images/asana.webp" alt="Asana"><span>Asana</span></div>
+            <div class="tool-card"><img src="images/slack.png" alt="Slack"><span>Slack</span></div>
+            <div class="tool-card"><img src="images/zoom.webp" alt="Zoom"><span>Zoom</span></div>
+            <div class="tool-card"><img src="images/calendly.webp" alt="Calendly"><span>Calendly</span></div>
+            <div class="tool-card"><img src="images/google-analytics.webp" alt="Google Analytics"><span>Google
+                    Analytics</span></div>
+            <div class="tool-card"><img src="images/power-bi.webp" alt="Power BI"><span>Power BI</span></div>
+            <div class="tool-card"><img src="images/grammerly.webp" alt="Grammarly"><span>Grammarly</span></div>
+            <div class="tool-card"><img src="images/evernote.webp" alt="Evernote"><span>Evernote</span></div>
+            <div class="tool-card"><img src="images/zoho.webp" alt="Zoho"><span>Zoho</span></div>
+            <div class="tool-card"><img
+                    src="https://upload.wikimedia.org/wikipedia/commons/thumb/b/b8/2021_Facebook_icon.svg/200px-2021_Facebook_icon.svg.png"
+                    alt="Facebook"><span>Facebook</span></div>
+            <div class="tool-card"><img
+                    src="https://upload.wikimedia.org/wikipedia/commons/thumb/a/a5/Instagram_icon.png/200px-Instagram_icon.png"
+                    alt="Instagram"><span>Instagram</span></div>
+            <div class="tool-card"><img src="https://upload.wikimedia.org/wikipedia/en/a/a9/TikTok_logo.svg"
+                    alt="TikTok"><span>TikTok</span></div>
+            <div class="tool-card"><img
+                    src="https://upload.wikimedia.org/wikipedia/commons/thumb/c/ca/LinkedIn_logo_initials.png/200px-LinkedIn_logo_initials.png"
+                    alt="LinkedIn"><span>LinkedIn</span></div>
+            <div class="tool-card"><img
+                    src="https://upload.wikimedia.org/wikipedia/commons/thumb/3/33/Figma-logo.svg/200px-Figma-logo.svg.png"
+                    alt="Figma"><span>Figma</span></div>
+            <div class="tool-card"><img src="images/click-up.webp" alt="ClickUp"><span>ClickUp</span></div>
+        </div>
+    </section>
+
+    <div class="divider"></div>
+
+    <section class="work" id="work">
+        <p class="section-eyebrow">Portfolio</p>
+        <h2 class="section-title">My <em>Work</em></h2>
+        <div class="work-grid">
+            <div class="work-item">
+                <div class="work-img"><img src="images/Email_Management.jpeg" alt="Email Management"
+                        onerror="this.parentElement.innerHTML='<div class=\'work-img-placeholder\'><svg viewBox=\'0 0 24 24\'><path d=\'M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z\'/></svg><span>Email Management</span></div>'">
+                </div>
+                <div class="work-body"><span class="work-tag">Email Management</span>
+                    <h3>Inbox Overhaul</h3>
+                    <p>Organized a cluttered inbox by implementing filters, folders, and labels. Prioritized urgent
+                        messages and maintained a clean, efficient inbox system using Gmail.</p>
+                </div>
+            </div>
+            <div class="work-item">
+                <div class="work-img"><img src="images/calender_management.jpeg" alt="Calendar Management"
+                        onerror="this.parentElement.innerHTML='<div class=\'work-img-placeholder\'><svg viewBox=\'0 0 24 24\'><path d=\'M19 3h-1V1h-2v2H8V1H6v2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H5V8h14v11z\'/></svg><span>Calendar Management</span></div>'">
+                </div>
+                <div class="work-body"><span class="work-tag">Calendar Management</span>
+                    <h3>Executive Calendar System</h3>
+                    <p>Efficiently managed personal and executive calendars using Google Calendar. Organized meetings,
+                        avoided conflicts, and coordinated teams across time zones.</p>
+                </div>
+            </div>
+            <div class="work-item">
+                <div class="work-img"><img src="images/content_planning.jpeg" alt="Social Media"
+                        onerror="this.parentElement.innerHTML='<div class=\'work-img-placeholder\'><svg viewBox=\'0 0 24 24\'><path d=\'M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5z\'/></svg><span>Social Media</span></div>'">
+                </div>
+                <div class="work-body"><span class="work-tag">Social Media</span>
+                    <h3>Content Strategy &amp; Planning</h3>
+                    <p>Managed business social media accounts including content planning, graphics, caption writing,
+                        scheduling and engagement across Facebook, Instagram, TikTok &amp; LinkedIn.</p>
+                </div>
+            </div>
+            <div class="work-item">
+                <div class="work-img"><img src="images/social_media_analytics.jpeg" alt="Analytics"
+                        onerror="this.parentElement.innerHTML='<div class=\'work-img-placeholder\'><svg viewBox=\'0 0 24 24\'><path d=\'M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-7 14H7v-2h5v2zm5-4H7v-2h10v2zm0-4H7V7h10v2z\'/></svg><span>Analytics</span></div>'">
+                </div>
+                <div class="work-body"><span class="work-tag">Social Media Analytics</span>
+                    <h3>Analytics &amp; Performance Tracking</h3>
+                    <p>Tracked and reported on social media performance using analytics dashboards. Monitored reach,
+                        engagement, and channel breakdown to inform content strategy.</p>
+                </div>
+            </div>
+            <div class="work-item">
+                <div class="work-img"><img src="images/brand_virtual.jpeg" alt="Graphic Design"
+                        onerror="this.parentElement.innerHTML='<div class=\'work-img-placeholder\'><svg viewBox=\'0 0 24 24\'><path d=\'M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z\'/></svg><span>Graphic Design</span></div>'">
+                </div>
+                <div class="work-body"><span class="work-tag">Graphic Design</span>
+                    <h3>Brand Visual Content</h3>
+                    <p>Designed high-quality branded graphics for social media, promotional flyers, presentations, and
+                        client documents using Canva.</p>
+                </div>
+            </div>
+            <div class="work-item">
+                <div class="work-img"><img src="images/graphics1.jpeg" alt="Social Media Graphics"
+                        onerror="this.parentElement.innerHTML='<div class=\'work-img-placeholder\'><svg viewBox=\'0 0 24 24\'><path d=\'M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z\'/></svg><span>Social Media Graphics</span></div>'">
+                </div>
+                <div class="work-body"><span class="work-tag">Graphic Design</span>
+                    <h3>Social Media Graphics</h3>
+                    <p>Created polished promotional graphics including iced coffee campaigns, makeup studio flyers, and
+                        real estate social media posts.</p>
+                </div>
+            </div>
+            <div class="work-item">
+                <div class="work-img"><img src="images/trip_itinerary….jpeg" alt="Travel Itinerary"
+                        onerror="this.parentElement.innerHTML='<div class=\'work-img-placeholder\'><svg viewBox=\'0 0 24 24\'><path d=\'M21 3L3 10.53v.98l6.84 2.65L12.48 21h.98L21 3z\'/></svg><span>Travel Planning</span></div>'">
+                </div>
+                <div class="work-body"><span class="work-tag">Travel Planning</span>
+                    <h3>Japan &amp; Multi-Destination Itineraries</h3>
+                    <p>Planned detailed travel itineraries including a 9-day Japan trip — covering flights,
+                        accommodations, transportation, and daily activities per city.</p>
+                </div>
+            </div>
+            <div class="work-item">
+                <div class="work-img"><img src="images/Corporate_Meeting_Checklist.jpeg" alt="Meeting Coordination"
+                        onerror="this.parentElement.innerHTML='<div class=\'work-img-placeholder\'><svg viewBox=\'0 0 24 24\'><path d=\'M17 12h-5v5h5v-5zM16 1v2H8V1H6v2H5c-1.11 0-1.99.9-1.99 2L3 19c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2h-1V1h-2zm3 18H5V8h14v11z\'/></svg><span>Meeting Coordination</span></div>'">
+                </div>
+                <div class="work-body"><span class="work-tag">Meeting Coordination</span>
+                    <h3>Cross-Timezone Meeting Systems</h3>
+                    <p>Scheduled and organized meetings across time zones, prepared agendas, and followed up with notes
+                        and action items for smooth execution.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div class="divider"></div>
+
+    <section class="testimonials" id="testimonials">
+        <p class="section-eyebrow">Client Love</p>
+        <h2 class="section-title">What Clients<br><em>Say About Me</em></h2>
+        <div class="testi-grid">
+            <div class="testi-card">
+                <p class="testi-text">Working with Vivian has truly transformed the way we operate. As a hotel manager
+                    juggling multiple priorities, having her manage our inbox, calendar, and guest communication gave me
+                    the breathing room to focus on high-level decisions. Her attention to detail is unmatched — she
+                    never missed a follow-up, and every message was handled with professionalism and warmth. She's not
+                    just a Virtual Assistant, she's a partner in our success.</p>
+                <div class="testi-author">
+                    <div class="testi-avatar">S</div>
+                    <div>
+                        <div class="testi-name">Sophie Daniels</div>
+                        <div class="testi-role">Operations Manager, Big5 Hotel</div>
+                    </div>
+                </div>
+            </div>
+            <div class="testi-card">
+                <p class="testi-text">Before working with Vivian, I was overwhelmed trying to manage my schedule, email,
+                    and client follow-ups alone. She stepped in and created a structured, easy-to-maintain system that
+                    brought order to the chaos. Her communication was always clear, her turnaround times fast, and she
+                    often went above and beyond to suggest better ways of doing things. I'd recommend her in a
+                    heartbeat.</p>
+                <div class="testi-author">
+                    <div class="testi-avatar">L</div>
+                    <div>
+                        <div class="testi-name">Luca Moretti</div>
+                        <div class="testi-role">Founder, Hart of Africa Safaris</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div class="divider"></div>
+
+    <section class="interests" id="interests">
+        <p class="section-eyebrow">Beyond Work</p>
+        <h2 class="section-title">My <em>Interests</em></h2>
+        <div class="interests-grid">
+            <div class="interest-card"><span class="interest-emoji"><img src="images/photography.jpeg"
+                        style="display:block;width:100%;height:auto;" alt="Photography"></span>
+                <h4>Photography</h4>
+            </div>
+            <div class="interest-card"><span class="interest-emoji"><img src="images/reading.jpeg"
+                        style="display:block;width:100%;height:auto;" alt="Reading"></span>
+                <h4>Reading</h4>
+            </div>
+            <div class="interest-card"><span class="interest-emoji"><img src="images/Music.jpeg"
+                        style="display:block;width:100%;height:auto;" alt="Music"></span>
+                <h4>Music</h4>
+            </div>
+            <div class="interest-card"><span class="interest-emoji"><img src="images/adventure2.jpeg"
+                        style="display:block;width:100%;height:auto;" alt="Adventure"></span>
+                <h4>Adventure</h4>
+            </div>
+        </div>
+    </section>
+
+    <div class="divider" style="background:linear-gradient(to right,transparent,rgba(197,143,124,0.3),transparent);">
+    </div>
+
+    <section class="contact" id="contact">
+        <div class="contact-inner">
+            <div class="contact-left">
+                <h2>LET'S WORK TOGETHER</h2>
+                <a href="mailto:vivian@virtuallyvivian.com" class="discovery-link">Book a Discovery Call</a><br>
+                <span class="contact-me-badge">Contact Me</span>
+                <ul class="contact-details">
+                    <li><span class="cicon">📞</span><a href="tel:+07032744870">+254702306481</a></li>
+                    <li><span class="cicon">✉️</span><a href="mailto:vchinwendu44@gmail.com">vchinwendu44@gmail.com</a>
+                    </li>
+                    <li><span class="cicon"><svg viewBox="0 0 24 24" width="18" height="18" fill="#0077b5">
+                                <path
+                                    d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.32 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.79M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z" />
+                            </svg></span><a
+                            href="https://www.linkedin.com/in/vivianndubuisi?utm_source=share&utm_campaign=share_via&utm_content=profile&utm_medium=ios_app"
+                            target="_blank">Vivian
+                            Ndubuisi</a></li>
+                </ul>
+            </div>
+            <div class="contact-right">
+                <div class="contact-photo-placeholder">
+                    <div class="hero-photo-placeholder">
+                        <img src="images/mrs_chiemere.jpg" alt="Vivian Ndubuisi">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <p>&copy; 2025 <span>Virtually Vivian</span> &middot; Vivian Ndubuisi &middot; Executive Virtual Assistant
+            &middot; All rights reserved</p>
+    </footer>
+
+    <script>
+        (function () {
+            /* PARTICLES */
+            const pWrap = document.getElementById('particles');
+            for (let i = 0; i < 18; i++) {
+                const p = document.createElement('div'); p.className = 'particle';
+                const s = Math.random() * 6 + 3;
+                p.style.cssText = `width:${s}px;height:${s}px;left:${Math.random() * 100}%;animation-duration:${Math.random() * 18 + 12}s;animation-delay:${Math.random() * 15}s;`;
+                pWrap.appendChild(p);
+            }
+
+            /* CURSOR */
+            const dot = document.getElementById('cursorDot'), ring = document.getElementById('cursorRing');
+            let mx = 0, my = 0, rx = 0, ry = 0;
+            document.addEventListener('mousemove', e => {
+                mx = e.clientX; my = e.clientY;
+                dot.style.left = mx + 'px'; dot.style.top = my + 'px';
+            });
+            (function animR() {
+                rx += (mx - rx) * 0.12; ry += (my - ry) * 0.12;
+                ring.style.left = rx + 'px'; ring.style.top = ry + 'px';
+                requestAnimationFrame(animR);
+            })();
+            document.querySelectorAll('a,button,.work-item,.skill-block,.myservice-card,.tool-card,.interest-card').forEach(el => {
+                el.addEventListener('mouseenter', () => ring.classList.add('hovered'));
+                el.addEventListener('mouseleave', () => ring.classList.remove('hovered'));
+            });
+
+            /* PROGRESS BAR */
+            const bar = document.getElementById('progress-bar');
+            window.addEventListener('scroll', () => {
+                bar.style.width = (window.scrollY / (document.body.scrollHeight - window.innerHeight) * 100) + '%';
+            }, { passive: true });
+
+            /* SCROLL TO TOP */
+            const toTop = document.getElementById('scrollTop');
+            window.addEventListener('scroll', () => toTop.classList.toggle('visible', window.scrollY > 400), { passive: true });
+            toTop.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+
+            /* HAMBURGER */
+            const tog = document.getElementById('navToggle'), mob = document.getElementById('mobileMenu');
+            tog.addEventListener('click', () => { tog.classList.toggle('open'); mob.classList.toggle('open'); });
+            document.querySelectorAll('.mobile-nav-link').forEach(l => l.addEventListener('click', () => { tog.classList.remove('open'); mob.classList.remove('open'); }));
+
+            /* DIVIDERS */
+            const divObs = new IntersectionObserver(en => en.forEach(e => { if (e.isIntersecting) e.target.classList.add('reveal'); }), { threshold: 0.3 });
+            document.querySelectorAll('.divider').forEach(d => divObs.observe(d));
+
+            /* COUNT UP */
+            function countUp(el) {
+                const target = parseInt(el.dataset.count), suffix = '+';
+                let cur = 0; const step = Math.ceil(target / 40);
+                const t = setInterval(() => { cur = Math.min(cur + step, target); el.textContent = cur + suffix; if (cur >= target) clearInterval(t); }, 40);
+            }
+
+            /* SKILL LIST ITEMS */
+            function animSkillLists(sec) {
+                sec.querySelectorAll('.skill-block ul li').forEach((li, i) => {
+                    setTimeout(() => { li.style.opacity = '1'; li.style.transform = 'translateX(0)'; }, i * 50 + 300);
+                });
+            }
+
+            /* MAIN OBSERVER */
+            const obs = new IntersectionObserver((entries, observer) => {
+                entries.forEach(entry => {
+                    if (!entry.isIntersecting) return;
+                    const sec = entry.target;
+                    sec.classList.add('reveal');
+
+                    sec.querySelectorAll('.skill-block,.myservice-card,.work-item,.tool-card').forEach((c, i) => {
+                        setTimeout(() => { c.style.opacity = '1'; c.style.transform = 'translateY(0) scale(1)'; c.style.transition = 'opacity 0.55s ease, transform 0.55s cubic-bezier(0.34,1.56,0.64,1)'; }, i * 90);
+                    });
+
+                    sec.querySelectorAll('.interest-card').forEach((c, i) => {
+                        setTimeout(() => { c.style.opacity = '1'; c.style.transform = 'none'; }, i * 120);
+                    });
+
+                    sec.querySelectorAll('[data-count]').forEach(el => countUp(el));
+                    if (sec.classList.contains('skills')) animSkillLists(sec);
+
+                    observer.unobserve(sec);
+                });
+            }, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
+
+            document.querySelectorAll('section').forEach(s => obs.observe(s));
+            document.getElementById('hero').classList.add('reveal');
+        })();
+    </script>
+</body>
+
+</html>
